@@ -1,0 +1,21 @@
+{% set shown = loader.offset + (rows | length) %}
+{% for row in rows %}
+<tr>
+    <td>{{ loader.offset + loop.index }}</td>
+    <td>{{ row.description }}</td>
+    <td>{{ row.vendor_name }}</td>
+    <td class="text-success">{{ row.total_profit | currency }}</td>
+    <td>{{ row.margin_pct | percent }}</td>
+</tr>
+{% endfor %}
+{% if loader.has_more %}
+<tr id="loader-products-profit">
+    <td colspan="5" class="text-center py-2">
+        <small class="text-muted me-2">{{ shown }} of {{ loader.total }}</small>
+        <button class="btn btn-sm btn-outline-secondary"
+                hx-get="/dashboard/tab/products/rows/profit?page={{ loader.next_page }}&page_size={{ loader.page_size }}"
+                hx-target="#loader-products-profit"
+                hx-swap="outerHTML">Load {{ loader.page_size }} more</button>
+    </td>
+</tr>
+{% endif %}

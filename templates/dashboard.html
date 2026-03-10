@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Distribution Portal{% endblock %}
+
+{% block content %}
+
+<!-- Summary -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <p class="mb-1 text-muted small">Total Revenue</p>
+        <h4>{{ stats.total_revenue | currency }}</h4>
+    </div>
+    <div class="col-md-4">
+        <p class="mb-1 text-muted small">Total Profit</p>
+        <h4 class="{% if stats.total_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+            {{ stats.total_profit | currency }}
+        </h4>
+    </div>
+    <div class="col-md-4">
+        <p class="mb-1 text-muted small">Overall Margin</p>
+        <h4>{{ stats.overall_margin | percent }}</h4>
+    </div>
+</div>
+
+<hr>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" id="mainTabs">
+    <li class="nav-item">
+        <button class="nav-link active" id="tab-products-btn"
+            hx-get="/dashboard/tab/products"
+            hx-target="#tab-content"
+            hx-trigger="load, click">
+            Products
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" id="tab-brands-btn"
+            hx-get="/dashboard/tab/brands"
+            hx-target="#tab-content"
+            hx-trigger="click">
+            Brands
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" id="tab-losers-btn"
+            hx-get="/dashboard/tab/losers"
+            hx-target="#tab-content"
+            hx-trigger="click">
+            Drop These
+        </button>
+    </li>
+</ul>
+
+<div id="tab-content">
+    <p class="text-muted">Loading...</p>
+</div>
+
+<script>
+    document.querySelectorAll('#mainTabs .nav-link').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#mainTabs .nav-link').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+
+{% endblock %}

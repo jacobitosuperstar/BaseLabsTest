@@ -1,0 +1,92 @@
+{% set sizes = [25, 50, 100] %}
+<div class="d-flex gap-1 align-items-center mb-3">
+    <span class="text-muted small me-1">Rows per page:</span>
+    {% for size in sizes %}
+    <button class="btn btn-sm {% if page_size == size %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+            hx-get="/dashboard/tab/losers?page_size={{ size }}"
+            hx-target="#tab-content">{{ size }}</button>
+    {% endfor %}
+</div>
+
+<div class="alert alert-warning">
+    These products and brands are losing money. Consider dropping them from your wholesale catalogue.
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h6>Products Losing Money ({{ loader_products.total }})</h6>
+        {% if losing_products or loader_products.total > 0 %}
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="table-danger">
+                <tr>
+                    <th>Product</th><th>Vendor</th><th>Revenue</th><th>Loss</th><th>Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in losing_products %}
+                <tr>
+                    <td>{{ row.description }}</td>
+                    <td>{{ row.vendor_name }}</td>
+                    <td>{{ row.total_revenue | currency }}</td>
+                    <td class="text-danger">{{ row.total_profit | currency }}</td>
+                    <td class="text-danger">{{ row.margin_pct | percent }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No data</td></tr>
+                {% endfor %}
+                {% if loader_products.has_more %}
+                <tr id="loader-losers-products">
+                    <td colspan="5" class="text-center py-2">
+                        <small class="text-muted me-2">{{ losing_products | length }} of {{ loader_products.total }}</small>
+                        <button class="btn btn-sm btn-outline-danger"
+                                hx-get="/dashboard/tab/losers/rows/products?page={{ loader_products.next_page }}&page_size={{ loader_products.page_size }}"
+                                hx-target="#loader-losers-products"
+                                hx-swap="outerHTML">Load {{ loader_products.page_size }} more</button>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-success">All products are profitable.</p>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        <h6>Brands Losing Money ({{ loader_brands.total }})</h6>
+        {% if losing_brands or loader_brands.total > 0 %}
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="table-danger">
+                <tr>
+                    <th>Brand</th><th>Revenue</th><th>Loss</th><th>Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in losing_brands %}
+                <tr>
+                    <td>{{ row.vendor_name }}</td>
+                    <td>{{ row.total_revenue | currency }}</td>
+                    <td class="text-danger">{{ row.total_profit | currency }}</td>
+                    <td class="text-danger">{{ row.margin_pct | percent }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-muted">No data</td></tr>
+                {% endfor %}
+                {% if loader_brands.has_more %}
+                <tr id="loader-losers-brands">
+                    <td colspan="4" class="text-center py-2">
+                        <small class="text-muted me-2">{{ losing_brands | length }} of {{ loader_brands.total }}</small>
+                        <button class="btn btn-sm btn-outline-danger"
+                                hx-get="/dashboard/tab/losers/rows/brands?page={{ loader_brands.next_page }}&page_size={{ loader_brands.page_size }}"
+                                hx-target="#loader-losers-brands"
+                                hx-swap="outerHTML">Load {{ loader_brands.page_size }} more</button>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-success">All brands are profitable.</p>
+        {% endif %}
+    </div>
+</div>

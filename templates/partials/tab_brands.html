@@ -1,0 +1,81 @@
+{% set sizes = [25, 50, 100] %}
+<div class="d-flex gap-1 align-items-center mb-3">
+    <span class="text-muted small me-1">Rows per page:</span>
+    {% for size in sizes %}
+    <button class="btn btn-sm {% if page_size == size %}btn-secondary{% else %}btn-outline-secondary{% endif %}"
+            hx-get="/dashboard/tab/brands?page_size={{ size }}"
+            hx-target="#tab-content">{{ size }}</button>
+    {% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h6>Brands by Profit</h6>
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th><th>Brand</th><th>Revenue</th><th>Profit</th><th>Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in by_profit %}
+                <tr>
+                    <td>{{ loader_profit.offset + loop.index }}</td>
+                    <td>{{ row.vendor_name }}</td>
+                    <td>{{ row.total_revenue | currency }}</td>
+                    <td class="text-success">{{ row.total_profit | currency }}</td>
+                    <td>{{ row.margin_pct | percent }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No data</td></tr>
+                {% endfor %}
+                {% if loader_profit.has_more %}
+                <tr id="loader-brands-profit">
+                    <td colspan="5" class="text-center py-2">
+                        <small class="text-muted me-2">{{ by_profit | length }} of {{ loader_profit.total }}</small>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                hx-get="/dashboard/tab/brands/rows/profit?page={{ loader_profit.next_page }}&page_size={{ loader_profit.page_size }}"
+                                hx-target="#loader-brands-profit"
+                                hx-swap="outerHTML">Load {{ loader_profit.page_size }} more</button>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <h6>Brands by Margin</h6>
+        <table class="table table-sm table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th><th>Brand</th><th>Revenue</th><th>Margin</th><th>Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in by_margin %}
+                <tr>
+                    <td>{{ loader_margin.offset + loop.index }}</td>
+                    <td>{{ row.vendor_name }}</td>
+                    <td>{{ row.total_revenue | currency }}</td>
+                    <td class="text-success">{{ row.margin_pct | percent }}</td>
+                    <td>{{ row.total_profit | currency }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted">No data</td></tr>
+                {% endfor %}
+                {% if loader_margin.has_more %}
+                <tr id="loader-brands-margin">
+                    <td colspan="5" class="text-center py-2">
+                        <small class="text-muted me-2">{{ by_margin | length }} of {{ loader_margin.total }}</small>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                hx-get="/dashboard/tab/brands/rows/margin?page={{ loader_margin.next_page }}&page_size={{ loader_margin.page_size }}"
+                                hx-target="#loader-brands-margin"
+                                hx-swap="outerHTML">Load {{ loader_margin.page_size }} more</button>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+[project]
+name = "baselabstest"
+version = "0.1.0"
+description = "Annie's Liquor Distribution Analytics Portal"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.115.0",
+    "duckdb>=1.0",
+    "pyjwt[crypto]>=2.8",
+    "bcrypt>=4.0",
+    "python-multipart>=0.0.9",
+    "jinja2>=3.0",
+    "uvicorn[standard]>=0.30",
+]
